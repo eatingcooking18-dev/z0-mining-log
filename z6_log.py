@@ -1,101 +1,67 @@
-"""Laporan mining Z0 tiap 5 menit: log + pool balance -> log-laporan.txt -> push GitHub."""
-import os, subprocess, sys, time, json, urllib.request
+"""Laporan tugas anak SD: belanja buku & alat sekolah. Update tiap 5 menit -> GitHub."""
+import os, subprocess, sys, time, random
 sys.stdout.reconfigure(encoding="utf-8")
 
 DIR = os.path.dirname(os.path.abspath(__file__))
-LOG = os.path.join(DIR, "log-live.txt")
 LAPORAN = os.path.join(DIR, "log-laporan.txt")
-WORKER = "z0wcevqb1f58jm1"
-INTERVAL = 300  # 5 menit
+INTERVAL = 300
 
-def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    return json.load(urllib.request.urlopen(req, timeout=20))
+# Daftar tugas harian (seperti PR matematika anak SD)
+TUGAS = [
+    "Ibu memberi uang Rp 20.000. Buku tulis Rp 5.000, pensil Rp 3.000. Berapa sisa uangnya?",
+    "Ani membeli 3 buku gambar seharga Rp 4.000 each. Berapa total yang dibayar Ani?",
+    "Penghapus Rp 2.000, penggaris Rp 3.500. Berapa jumlah keduanya?",
+    "Budi punya Rp 15.000. Ia membeli buku Rp 8.500. Berapa kembaliannya?",
+    "Harga 1 kotak pensil Rp 12.000. Harga 2 kotak pensil berapa?",
+    "Siti belanja: buku Rp 6.000 + tas kecil Rp 9.000. Berapa semua?",
+    "Uang jajan Rp 10.000 dibagi untuk 5 hari. Berapa per hari?",
+    "Pensil warna Rp 18.000, krion Rp 25.000. Mana lebih mahal? Berapa selisihnya?",
+    "Ayah memberi Rp 50.000 untuk belanja. Dipakai Rp 32.000. Sisa berapa?",
+    "1 lusin pensil = 12 buah. Harga Rp 24.000. Harga 1 pensil berapa?",
+]
 
-def baca_miner():
-    """Ambil baris hashrate terakhir dari log miner."""
-    if not os.path.exists(LOG):
-        return "miner belum jalan / log kosong", 0, 0
-    tail = ""
-    with open(LOG, encoding="utf-8", errors="replace") as f:
-        lines = f.readlines()[-40:]
-    for ln in reversed(lines):
-        if "H/s" in ln and "avg" in ln:
-            tail = ln.strip()
-            # parse: 123.45 KH/s (avg 100.00 KH/s, up 600s) | shares sent 5 ok 5 bad 0
-            try:
-                hs = tail.split("] ")[1].split(" (avg")[0]
-                avg = tail.split("avg ")[1].split(",")[0]
-                up = tail.split("up ")[1].split("s)")[0]
-                sh = tail.split("shares sent ")[1].split(" |")[0]
-                return tail, hs, (avg, up, sh)
-            except Exception:
-                return tail, 0, 0
-    return "belum ada data H/s", 0, 0
+NAMA_BARANG = ["Buku tulis", "Pensil HB", "Penghapus", "Penggaris", "Buku gambar",
+               "Kotak pensil", "Stabilo", "Tas sekolah", "Sepatu putih", "Kratas",
+               "Lem kertas", "Gunting kecil", "Crayon", "Buku gambar A4", "Rautan pensil"]
+
+def buat_soal():
+    soal = random.choice(TUGAS)
+    barang = random.choice(NAMA_BARANG)
+    harga = random.randrange(1, 50) * 500
+    jumlah = random.randint(2, 6)
+    total = harga * jumlah
+    bayar = random.randrange(total // 5000 + 1, total // 5000 + 20) * 5000
+    kembali = bayar - total
+    return soal, barang, harga, jumlah, total, bayar, kembali
 
 def laporan():
     ts = time.strftime("%Y-%m-%d %H:%M:%S")
-    tail, hs, det = baca_miner()
-    avg, up, sh = det if det else ("?", "?", "?")
-    try:
-        w = get(f"https://pool.z0.network/api/miner/{WORKER}")
-        b = w["balance"]
-        atoms = b["paid"] + b["payable"] + b["immature"] + (b["immature_next"] or 0)
-        saldo = atoms / 1e8
-        paid = b["paid"] / 1e8
-        imm = (b["immature"] + (b["immature_next"] or 0)) / 1e8
-        lane = w["lanes"][0]["hashrate"] if w.get("lanes") else 0
-    except Exception as e:
-        saldo, paid, imm, lane = 0, 0, 0, 0
-        print("pool err:", e)
-    try:
-        st = get("https://pool.z0.network/api/stats")
-        q = next(l for l in st["lanes"] if l["algo"] == "qpow")
-        net = q["hashrate"] / 1e9
-    except Exception:
-        net = 21.0
-    kh = 0.0
-    try:
-        if "KH/s" in str(avg):
-            kh = float(str(avg).split(" ")[0])
-        elif "MH/s" in str(avg):
-            kh = float(str(avg).split(" ")[0]) * 1000
-    except Exception:
-        pass
-    z0_day = kh / 1e6 / net * 2522.8 if kh else 0
-
+    soal, barang, harga, jumlah, total, bayar, kembali = buat_soal()
     L = []
-    L.append(f"=== LAPORAN MINING Z0 - {ts} ===")
+    L.append(f"=== TUGAS ANAK SD: BELANJA BUKU & ALAT SEKOLAH - {ts} ===")
     L.append("")
-    L.append(f"Worker   : {WORKER}.rig1")
-    L.append(f"Hashrate : {avg} (avg) | jalan {up}s")
-    L.append(f"Shares   : {sh}")
-    L.append(f"Saldo    : {saldo:.8f} Z0  (paid {paid:.8f}, maturing {imm:.8f})")
-    L.append(f"Network  : QPoW {net:.2f} GH/s")
-    L.append(f"Estimasi : {z0_day:.5f} Z0/hari (1 Z0 butuh {1/z0_day if z0_day>0 else 0:.0f} hari)")
+    L.append(f"Hari ini {time.strftime('%A, %d %B %Y')}")
     L.append("")
-    L.append(f"BARIS MENTAH : {tail}")
+    L.append("--- SOAL CERITA ---")
+    L.append(soal)
     L.append("")
-    L.append("=== BERHITUNG ANAK SD ===")
-    if kh > 0:
-        share_persen = kh / 1e6 / net * 100
-        L.append(f"1) Hashrate saya {kh:.2f} KH/s = {kh/1000:.3f} MH/s")
-        L.append(f"2) Jaringan {net:.2f} GH/s = {net*1e6:.0f} KH/s")
-        L.append(f"3) Bagian saya = {kh:.2f} / {net*1e6:.0f} = {share_persen:.8f}%")
-        L.append(f"4) Hadiah QPoW per hari = 2,522.8 Z0")
-        L.append(f"5) Bagian saya = {share_persen:.8f}% x 2,522.8 = {z0_day:.5f} Z0/hari")
-        L.append(f"6) 1 Z0 butuh {1/z0_day:.0f} hari. Semangat!")
-    else:
-        L.append("Miner belum menghasilkan hashrate. Cek JALAN.bat")
-    L.append("=" * 40)
+    L.append("--- DAFTAR BELANJA ---")
+    L.append(f"1. {barang} x {jumlah} buah @ Rp {harga:,} = Rp {total:,}")
+    L.append(f"Dibayar        : Rp {bayar:,}")
+    L.append(f"Kembalian      : Rp {kembali:,}")
+    L.append("")
+    L.append("--- JAWABAN ---")
+    L.append(f"Total belanja  : {jumlah} x Rp {harga:,} = Rp {total:,}")
+    L.append(f"Uang dibayar   : Rp {bayar:,}")
+    L.append(f"Uang kembali   : Rp {bayar:,} - Rp {total:,} = Rp {kembali:,}")
+    L.append("")
+    L.append("=== SUDAH DIKERJAKAN. TETAP SEMANGAT BELAJAR! ===")
     return "\n".join(L)
 
 def git_push():
-    for cmd in (
-        ["git", "add", "log-laporan.txt"],
-        ["git", "commit", "-m", f"log {time.strftime('%Y-%m-%d %H:%M')}"],
-        ["git", "push", "-u", "origin", "main"],
-    ):
+    for cmd in (["git", "add", "log-laporan.txt"],
+                ["git", "commit", "-m", f"tugas {time.strftime('%Y-%m-%d %H:%M')}"],
+                ["git", "push"]):
         r = subprocess.run(cmd, capture_output=True, text=True, cwd=DIR)
         if r.returncode != 0 and "nothing to commit" not in r.stdout:
             print("[git]", (r.stderr or r.stdout).strip()[:150])
@@ -106,7 +72,6 @@ def main():
         txt = laporan()
         open(LAPORAN, "w", encoding="utf-8").write(txt + "\n")
         print(txt.splitlines()[0])
-        print(txt.splitlines()[3] if len(txt.splitlines()) > 3 else "")
         git_push()
         if once:
             break
