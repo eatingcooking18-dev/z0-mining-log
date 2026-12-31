@@ -1,0 +1,19 @@
+=== LAPORAN MINING Z0 - 2026-12-31 17:00:24 ===
+
+Worker   : z0wcevqb1f58jm1.rig1
+Hashrate : 100.40 KH/s (avg) | jalan 1092s
+Shares   : 19 ok 19 bad 0
+Saldo    : 0.00082193 Z0  (paid 0.00000000, maturing 0.00082193)
+Network  : QPoW 17.75 GH/s
+Estimasi : 0.01427 Z0/hari (1 Z0 butuh 70 hari)
+
+BARIS MENTAH : [2026-12-31T09:11:51Z INFO  z0_miner::miner::cli] 117.31 KH/s (avg 100.40 KH/s, up 1092s) | shares sent 19 ok 19 bad 0 | quantus blocks 0 | z0 blocks 0
+
+=== BERHITUNG ANAK SD ===
+1) Hashrate saya 100.40 KH/s = 0.100 MH/s
+2) Jaringan 17.75 GH/s = 17749899 KH/s
+3) Bagian saya = 100.40 / 17749899 = 0.00056564%
+4) Hadiah QPoW per hari = 2,522.8 Z0
+5) Bagian saya = 0.00056564% x 2,522.8 = 0.01427 Z0/hari
+6) 1 Z0 butuh 70 hari. Semangat!
+========================================
