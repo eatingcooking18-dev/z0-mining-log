@@ -1,19 +1,18 @@
-=== LAPORAN MINING Z0 - 2026-12-31 17:01:36 ===
+=== TUGAS ANAK SD: BELANJA BUKU & ALAT SEKOLAH - 2026-12-31 17:05:52 ===
 
-Worker   : z0wcevqb1f58jm1.rig1
-Hashrate : 100.40 KH/s (avg) | jalan 1092s
-Shares   : 19 ok 19 bad 0
-Saldo    : 0.00082193 Z0  (paid 0.00000000, maturing 0.00082193)
-Network  : QPoW 17.77 GH/s
-Estimasi : 0.01426 Z0/hari (1 Z0 butuh 70 hari)
+Hari ini Thursday, 31 December 2026
 
-BARIS MENTAH : [2026-12-31T09:11:51Z INFO  z0_miner::miner::cli] 117.31 KH/s (avg 100.40 KH/s, up 1092s) | shares sent 19 ok 19 bad 0 | quantus blocks 0 | z0 blocks 0
+--- SOAL CERITA ---
+Ibu memberi uang Rp 20.000. Buku tulis Rp 5.000, pensil Rp 3.000. Berapa sisa uangnya?
 
-=== BERHITUNG ANAK SD ===
-1) Hashrate saya 100.40 KH/s = 0.100 MH/s
-2) Jaringan 17.77 GH/s = 17768003 KH/s
-3) Bagian saya = 100.40 / 17768003 = 0.00056506%
-4) Hadiah QPoW per hari = 2,522.8 Z0
-5) Bagian saya = 0.00056506% x 2,522.8 = 0.01426 Z0/hari
-6) 1 Z0 butuh 70 hari. Semangat!
-========================================
+--- DAFTAR BELANJA ---
+1. Pensil HB x 2 buah @ Rp 22,000 = Rp 44,000
+Dibayar        : Rp 75,000
+Kembalian      : Rp 31,000
+
+--- JAWABAN ---
+Total belanja  : 2 x Rp 22,000 = Rp 44,000
+Uang dibayar   : Rp 75,000
+Uang kembali   : Rp 75,000 - Rp 44,000 = Rp 31,000
+
+=== SUDAH DIKERJAKAN. TETAP SEMANGAT BELAJAR! ===
